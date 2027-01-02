@@ -14,12 +14,11 @@ test('desktop triggers offer locomotion, locked stand and context-specific diagn
  p.buttons[12].pressed=false;p.buttons[0].pressed=true;c=i.read([p],true,'locomotion').command;assert.equal(c.actionTrigger,'sit');assert(!c.diagnose);
  p.buttons[0].pressed=false;i.read([p],true,'debug');p.buttons[0].pressed=true;c=i.read([p],true,'debug').command;assert.equal(c.diagnose,true);assert.equal(c.actionTrigger,undefined);
 });
-test('Android observed shoulder chord enters debug once and releases without mode/speed leakage',()=>{
- let now=0;const p={...pad(),id:'Xbox Wireless Controller',buttons:Array.from({length:16},()=>({pressed:false,value:0}))};p.buttons[6].value=p.buttons[7].value=.5;
- const i=new DriveInput(()=>now,'exhibition-android');i.arm(p);i.read([p],true,'damp');p.buttons[8].pressed=p.buttons[9].pressed=true;i.read([p],true,'damp');now=850;
- let c=i.read([p],true,'damp').command;assert.equal(c.mode,'debug');assert(!c.stop&&!c.cycleMode);assert.equal(i.read([p],true,'debug').command.mode,undefined);
- p.buttons[9].pressed=false;c=i.read([p],true,'debug').command;assert(!c.cycleMode);p.buttons[8].pressed=false;c=i.read([p],true,'debug').command;assert.equal(c.speedMode,undefined);
- p.buttons[14].pressed=true;c=i.read([p],true,'debug').command;assert.equal(c.labStep,-1);assert.equal(c.actionStep,0);
+test('new screen: holding LB and RB never enters debug',()=>{
+ let now=0;const p=pad(),input=new DriveInput(()=>now);assert(input.arm(p));input.read([p],true,'damp');
+ p.buttons[4].pressed=p.buttons[5].pressed=true;input.read([p],true,'damp');now=2100;
+ assert.equal(input.read([p],true,'damp').command.mode,undefined);
+ p.buttons[4].pressed=p.buttons[5].pressed=false;assert(!input.read([p],true,'damp').command.cycleMode);
 });
 test('lab uses bounded damped joint targets, explicit confirmation, stable precision and per-joint progress',()=>{
  const {DriveDebugLab,DEBUG_JOINTS}=require('../demos/g1/src/drive-debug-lab.ts'),lab=new DriveDebugLab();
@@ -45,11 +44,10 @@ test('debug entry uses virtual support, stops reception/movement, freezes on pau
 });
 test('control cards are specific to selected profile and expose a debug entry and confirmation',()=>{
  const {controlGuide}=require('../demos/g1/src/drive-control-guide.ts');
- const pc=controlGuide('standard','locomotion'),screen=controlGuide('exhibition-android','locomotion');
+ const pc=controlGuide('standard','locomotion');
  assert(pc.cards.some(c=>c.keys==='RT + A'&&c.command.mode==='locomotion'));
  assert(pc.cards.some(c=>c.keys==='LT + RT'&&c.command.mode==='debug'));
- assert(screen.cards.some(c=>c.keys==='LB + RB'&&c.command.mode==='debug'));
- assert(screen.cards.every(c=>!c.keys.includes('LT')&&!c.keys.includes('RT')));
+ assert(!pc.cards.some(c=>c.keys==='LB + RB'));
  assert(controlGuide('standard','debug').copy.includes('LT + A'));
 });
 test('switching experiments preserves servo positions even when immediately returning to a moving joint',()=>{

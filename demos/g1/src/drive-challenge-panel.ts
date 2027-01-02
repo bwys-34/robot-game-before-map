@@ -107,7 +107,7 @@ export class DriveChallengePanel {
       f.attribute(button,'data-state',k<s.show.actionIndex?'done':k===s.show.actionIndex?'current':'');
       f.property(button,'disabled',!ready||s.mode!=='performance'||s.show.step!=='perform');
     }
-    const standingKey=status.source==='pad'&&status.layout!=='exhibition-android'?'单击 START（≡）或点击锁定站立':'点击锁定站立';
+    const standingKey=status.source==='pad'?'单击 START（≡）或点击锁定站立':'点击锁定站立';
     const hints=course?task.step==='park'?'先到入口金圈，再沿箭头向前走入停靠框。身体完整入框后松杆停稳。':task.step==='side'?'面向展厅，轻推左杆向右；键盘按 D。保持朝向，进入侧移圈后松杆。':'依次前进绕过立柱、穿窄道和直角弯；转弯前先松杆，再调整方向。':task.index<3?'沿金圈从右侧门进实验室。挂接后切阻尼，再进入调试；「舞蹈键位」中点保存确认前三段。':task.step==='board'?`到台前金圈松杆，${standingKey}；停稳后按 A。网页演示人工搬运。`:task.step==='position'?'切回行走，在准备点面向观众停稳。保持朝向，左杆后拉或按 S，后退到表演位再松杆。':'RB + A / B / X 依次表演。电脑双击 START（≡）可结束，本段不计完成分。';
     f.property(n('challenge-hint-copy'),'hidden',!this.hintShown||complete||exam);f.property(n('challenge-hint-copy'),'textContent',hints);
     f.property(n('challenge-hint'),'hidden',exam);

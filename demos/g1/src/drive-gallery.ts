@@ -70,15 +70,15 @@ export class DriveGallery{
       this.group.add(scene);this.fallback.visible=false;this.fallbackObstacles.visible=false;
       for(const name of WALLS){const object=scene.getObjectByName(name);if(object)this.walls.set(name,object);}
       const g=DRIVE_SPACES.gallery,l=DRIVE_SPACES.lab,d=DRIVE_SPACES.door;
-      this.addSign('gallery-back',DRIVE_SPACES.name,'机器人探索展厅','HANGZHOU ROBOT SCHOOL / GALLERY',0,1.58,g.minZ+.10,0,2.8,.8);
+      this.addSign('gallery-back',DRIVE_SPACES.name,'机器人探索展厅','NANCHANG / ROBOT GALLERY',0,1.58,g.minZ+.10,0,2.8,.8);
       this.addSign('gallery-front',DRIVE_SPACES.name,'在这里，发现机器人的可能','EXPLORE · LEARN · PLAY',0,1.58,g.maxZ-.10,Math.PI,2.8,.8);
       this.addSign('gallery-left','EXPLORE','发现关节的奥秘','OBSERVE / TRY / DISCOVER',g.minX+.15,1.65,-.6,Math.PI/2,1.9,.9);
       this.addSign('gallery-right','ROBOT LAB','工业实验室 →','HOIST / SUPPORT / PROGRAM',d.x-.105,2.78,(d.minZ+d.maxZ)/2,-Math.PI/2,1.8,.48);
-      this.addSign('lab-back','ROBOT LAB','杭州机器人学校 · 调试实验室','SUPPORT / EXPERIMENT / DISCOVER',6.5,1.95,l.minZ+.10,0,3.0,.9);
+      this.addSign('lab-back','ROBOT LAB','南昌艾溪嘻街 · 调试实验室','SUPPORT / EXPERIMENT / DISCOVER',6.5,1.95,l.minZ+.10,0,3.0,.9);
       this.addSign('lab-right','吊挂 · 调试','先挂接，再切换模式','H / SUPPORT STATION',l.maxX-.12,1.7,-.65,-Math.PI/2,2.2,1.0);
       this.addFloorSign('gallery-wayfinding','工业实验室 →',1.1,.95,0,1.75);
       this.addFloorSign('lab-wayfinding','← 机器人展厅',4.8,1.85,0,1.75);
-      this.addFloorSign('gallery-identity','杭州机器人学校',-.3,2.1,0,2.8);
+      this.addFloorSign('gallery-identity','南昌艾溪嘻街',-.3,2.1,0,2.8);
       this.revision++;
     }catch(error){
       // A missing decorative asset must not prevent the existing robot game loading.

@@ -47,7 +47,7 @@
  // Settings contain the actual controls, including their original event handlers.
  const settingRow=(label,node)=>{const row=make('div','kb-sheet-row','<label>'+label+'</label><div></div>');row.lastChild.append(node);sheets.settings.append(row);return row;};
  const source=document.querySelector('.source-switch');settingRow('操作方式',source);
- settingRow('手柄设备',$('device-select'));settingRow('按键布局',$('pad-layout'));settingRow('震动',$('haptic-toggle'));settingRow('开启声音',$('sound-toggle'));
+ settingRow('手柄设备',$('device-select'));settingRow('震动',$('haptic-toggle'));settingRow('开启声音',$('sound-toggle'));
  const audioKey='g1-layout-b-audio-v1';let audioPreferences={volume:.6,ui:true,footsteps:true,modes:true,warnings:true,actions:true,remember:true};
  try{const saved=JSON.parse(localStorage.getItem(audioKey)||'null');if(saved&&saved.remember!==false){if([0,.3,.6,1].includes(saved.volume))audioPreferences.volume=saved.volume;['ui','footsteps','modes','warnings','actions'].forEach(k=>{if(typeof saved[k]==='boolean')audioPreferences[k]=saved[k];});}}catch{}
  const audioControls=[];const applyAudio=()=>{document.dispatchEvent(new CustomEvent('g1-audio-settings',{detail:audioPreferences}));try{if(audioPreferences.remember)localStorage.setItem(audioKey,JSON.stringify(audioPreferences));else localStorage.removeItem(audioKey);}catch{}audioControls.forEach(({button,key,value})=>button.setAttribute('aria-pressed',String(audioPreferences[key]===value)));};
@@ -59,9 +59,8 @@
  sheets.settings.append(make('p','kb-note','浏览器需要先点一次“开启声音”或“试听”。分类和音量在这台屏幕保存；声音均为程序合成提示音。'));applyAudio();
  const extraSettings=make('div','kb-sheet-actions');const hoist=$('hoist-toggle');extraSettings.append(hoist);hoist.addEventListener('click',close);const checker=make('a','kb-check-link','手柄按键检测 ↗');checker.href='../input-check/';extraSettings.append(checker);const allActions=make('button','','全部键位与动作 ↗');allActions.type='button';allActions.id='kb-settings-keys';allActions.onclick=()=>open('keys');extraSettings.append(allActions);sheets.settings.append(extraSettings);
  // Full guide follows the selected device layout, rendered by the existing application.
- const guide=document.querySelector('.shortcut-guide');sheets.keys.append(make('p','','电脑与展厅安卓的映射分开显示。电脑 LT 组合需按满 2 秒；安卓用实测 LB 通道。'));
- const layoutShortcut=make('div','kb-sheet-actions');['standard','exhibition-android'].forEach((value,i)=>{const b=make('button','',i?'展厅安卓实测':'电脑标准布局');b.type='button';b.dataset.guideLayout=value;b.onclick=()=>{const select=$('pad-layout');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));};layoutShortcut.append(b);});
- const table=make('table','kb-keymap');table.setAttribute('aria-label','按模式显示的完整手柄键位');const liveGuide=make('details','kb-action-chooser','<summary>动作卡与可点击操作</summary>');liveGuide.append(guide);sheets.keys.append(layoutShortcut,table,liveGuide);
+ const guide=document.querySelector('.shortcut-guide');sheets.keys.append(make('p','','新屏标准映射 · 4 轴 / 17 键。左杆移动，右杆转向；LT 组合需按满 2 秒。'));
+ const table=make('table','kb-keymap');table.setAttribute('aria-label','按模式显示的完整手柄键位');const liveGuide=make('details','kb-action-chooser','<summary>动作卡与可点击操作</summary>');liveGuide.append(guide);sheets.keys.append(table,liveGuide);
  const performancePanel=make('section','kb-performance-panel','<h3>动作表演 · 选择并观察</h3>');performancePanel.append(document.querySelector('.action-picker'),$('action-description'),$('performance-shortcuts'));const performanceKeys=make('button','kb-all-keys','全部键位对照表');performanceKeys.type='button';performanceKeys.onclick=()=>open('keys');performancePanel.append(performanceKeys);controller.prepend(performancePanel);
  // Four readable, mode-specific cards. Commands proxy the real application buttons.
  const copy={locomotion:'行走模式：控制器持续调整双腿落脚位置来维持平衡（双足动态平衡），可以控制移动和转向。',stand:'锁定站立：关节主动维持站姿，停止位移。先停稳，再观察支撑与平衡。',damp:'阻尼模式：关节带阻力放松，不主动支撑身体。挂接吊带后，可比较缓慢下落与零力矩的区别。',zero:'零力矩：电机不出力，不维持站姿。网页用模型放松与倾倒来示意支撑的作用。',performance:'动作表演：多个自由度按顺序协同。先站稳，再选择动作或使用 RB 组合键。',debug:'调试实验：虚拟吊架提供支撑，比较指令角度、实际角度和目标误差。'};
@@ -80,24 +79,23 @@
   const status=manual?'屏幕操作':input==='ready'?'手柄已接管':input==='neutral'?'请松开摇杆和按键':input==='waiting'?'等待手柄接管':connected?'手柄已识别 · 等待开始':connectionState==='mismatch'?'手柄布局不匹配':'等待连接手柄';
   if(padStatus.textContent!==status)padStatus.textContent=status;
   const touchNotice=touchPanel.querySelector('.kb-touch-notice');
-  const notice=connectionState==='mismatch'?'手柄与当前布局不匹配。可以继续触屏操作，也可在右上角设置切换手柄布局。':connected?'已识别手柄。可在右上角设置切回手柄操作。':'没有检测到手柄，可以直接用屏幕操作；接上手柄会自动切回键位提示。';
+  const notice=connectionState==='mismatch'?'需要标准映射手柄（4 轴 / 17 键），也可继续触屏操作。':connected?'已识别手柄。可在右上角设置切回手柄操作。':'没有检测到手柄，可以直接用屏幕操作；接上手柄会自动切回键位提示。';
   if(touchNotice.textContent!==notice)touchNotice.textContent=notice;
-  const mode=body.dataset.mode||'locomotion',course=body.dataset.experience||'free',android=$('pad-layout').value==='exhibition-android';
+  const mode=body.dataset.mode||'locomotion',course=body.dataset.experience||'free';
   const context=mode==='debug'?'debug':body.dataset.hoist?'hoist':['reception','course','show','mission'].includes(course)?course:!$('stage-transport-panel').hidden?'stage':'free';body.dataset.kbContext=context;
-  const keySig=[mode,android,manual,context].join('|');if(keySig!==lastKeys){lastKeys=keySig;knowledge.querySelector('b').textContent=copy[mode]||copy.locomotion;keyGrid.replaceChildren();
-   const rows=[['locomotion','行走',android?'<kbd>LB</kbd> + <kbd>A</kbd> 恢复行走；左杆移动，右杆转向':'<kbd>RT</kbd> + <kbd>A</kbd> 恢复行走；左杆移动，右杆转向'],['stand','锁定站立',android?'点屏幕“锁定站立”；<kbd>LB</kbd> + <kbd>A</kbd> 恢复行走':'<kbd>START ≡</kbd> 单击站立 / 行走；空闲时双击切踏步'],['damp','阻尼',android?'<kbd>LB</kbd> + <kbd>B</kbd> 带阻力放松':'<kbd>LT</kbd> + <kbd>B</kbd> 带阻力放松'],['zero','零力矩',android?'<kbd>LB</kbd> + <kbd>Y</kbd> 电机不出力':'<kbd>LT</kbd> + <kbd>Y</kbd> 电机不出力'],['recover','起身复位',android?'<kbd>LB</kbd> + <kbd>X</kbd>':'<kbd>LT</kbd> + <kbd>X</kbd>'],['debug','调试实验',(android?'<kbd>LB</kbd> + <kbd>RB</kbd> 按住 0.8 秒':'<kbd>LT</kbd> + <kbd>RT</kbd>，LT 满 2 秒')+'；先切阻尼 / 零力矩'],['performance','动作表演','<kbd>RB</kbd> + <kbd>A</kbd><kbd>B</kbd><kbd>X</kbd><kbd>Y</kbd> 四段动作'],['greeting','接待动作',android?'十字键左右选动作，<kbd>A</kbd> 播放':'<kbd>SELECT</kbd> + <kbd>A</kbd> 握手 · <kbd>Y</kbd> 挥手 · <kbd>X</kbd> 转身挥手 · <kbd>B</kbd> 鞠躬'],['speed','速度',android?'低速点屏幕按钮；<kbd>LB</kbd> ×2 高速':'<kbd>LT</kbd> ×2 低速；<kbd>LB</kbd> ×2 高速']];
+  const keySig=[mode,manual,context].join('|');if(keySig!==lastKeys){lastKeys=keySig;knowledge.querySelector('b').textContent=copy[mode]||copy.locomotion;keyGrid.replaceChildren();
+   const rows=[['locomotion','行走','<kbd>RT</kbd> + <kbd>A</kbd> 恢复行走；左杆移动，右杆转向'],['stand','锁定站立','<kbd>START ≡</kbd> 单击站立 / 行走；空闲时双击切踏步'],['damp','阻尼','<kbd>LT</kbd> + <kbd>B</kbd> 带阻力放松'],['zero','零力矩','<kbd>LT</kbd> + <kbd>Y</kbd> 电机不出力'],['recover','起身复位','<kbd>LT</kbd> + <kbd>X</kbd>'],['debug','调试实验',('<kbd>LT</kbd> + <kbd>RT</kbd>，LT 满 2 秒')+'；先切阻尼 / 零力矩'],['performance','动作表演','<kbd>RB</kbd> + <kbd>A</kbd><kbd>B</kbd><kbd>X</kbd><kbd>Y</kbd> 四段动作'],['greeting','接待动作','<kbd>SELECT</kbd> + <kbd>A</kbd> 握手 · <kbd>Y</kbd> 挥手 · <kbd>X</kbd> 转身挥手 · <kbd>B</kbd> 鞠躬'],['speed','速度','<kbd>LT</kbd> ×2 低速；<kbd>LB</kbd> ×2 高速']];
    table.innerHTML='<tbody>'+rows.map(([id,label,text])=>'<tr'+(id===mode?' class="current"':'')+'><th scope="row">'+label+'</th><td>'+text+'</td></tr>').join('')+'</tbody>';
-   const modifier=android?'LB':'LT';
-   const cards=mode==='locomotion'?[ [['L'],'移动','前进 / 后退 / 侧移'],[['R'],'转向','左右转身'],[android?['点击']:['LT','×2'],'低速',android?'低速用屏幕按钮':'LB ×2 高速','kb-speed-slow'],[['RB','A'],'动作表演','RB + A / B / X / Y','kb-performance'] ]:
-    mode==='stand'?[[[android?'LB + A':'RT + A'],'恢复行走','恢复摇杆移动','kb-walk'],[['A'],'搬运上台','在台前停稳后操作','stage-primary'],[['RB','A'],'动作表演','站稳后选动作','kb-performance'],[[modifier,'B'],'阻尼模式','先建立吊架支撑','kb-damp']]:
-    mode==='damp'||mode==='zero'?[[[modifier,'X'],'起身复位','倒地后恢复站立','recover-body'],[[android?'LB + RB':'LT + RT'],'调试实验',android?'按住 0.8 秒':'LT 组合按满 2 秒','kb-debug'],[[modifier,mode==='damp'?'Y':'B'],mode==='damp'?'零力矩':'阻尼模式','比较两种放松模式',mode==='damp'?'kb-zero':'kb-damp'],[[android?'LB + A':'RT + A'],'恢复行走','站稳后接管摇杆','kb-walk']]:
-    mode==='debug'?[[['L'],'调节角度','上下调节当前关节'],[['A'],'确认校准','停稳后确认','lab-confirm'],[['X'],'诊断示范','观察实际动作','lab-demo'],[['Y'],'关节复位','回到初始角度','lab-reset']]:[[['RB','A/B'],'四段动作','RB + 彩色键直接表演','kb-performance'],[['←','→'],'选择动作','十字键左右切换'],[['A'],'播放所选动作','先站稳再表演','action-wave'],[[android?'LB + A':'START ×2'],'结束表演',android?'恢复行走':'回到站立','kb-walk']];
+   const modifier='LT';
+   const cards=mode==='locomotion'?[ [['L'],'移动','前进 / 后退 / 侧移'],[['R'],'转向','左右转身'],[['LT','×2'],'低速','LB ×2 高速','kb-speed-slow'],[['RB','A'],'动作表演','RB + A / B / X / Y','kb-performance'] ]:
+    mode==='stand'?[[['RT + A'],'恢复行走','恢复摇杆移动','kb-walk'],[['A'],'搬运上台','在台前停稳后操作','stage-primary'],[['RB','A'],'动作表演','站稳后选动作','kb-performance'],[[modifier,'B'],'阻尼模式','先建立吊架支撑','kb-damp']]:
+    mode==='damp'||mode==='zero'?[[[modifier,'X'],'起身复位','倒地后恢复站立','recover-body'],[['LT + RT'],'调试实验','LT 组合按满 2 秒','kb-debug'],[[modifier,mode==='damp'?'Y':'B'],mode==='damp'?'零力矩':'阻尼模式','比较两种放松模式',mode==='damp'?'kb-zero':'kb-damp'],[['RT + A'],'恢复行走','站稳后接管摇杆','kb-walk']]:
+    mode==='debug'?[[['L'],'调节角度','上下调节当前关节'],[['A'],'确认校准','停稳后确认','lab-confirm'],[['X'],'诊断示范','观察实际动作','lab-demo'],[['Y'],'关节复位','回到初始角度','lab-reset']]:[[['RB','A/B'],'四段动作','RB + 彩色键直接表演','kb-performance'],[['←','→'],'选择动作','十字键左右切换'],[['A'],'播放所选动作','先站稳再表演','action-wave'],[['START ×2'],'结束表演','回到站立','kb-walk']];
    cards.forEach(c=>keyGrid.append(card(...c)));}
   if(course!==lastCourse){lastCourse=course;$('kb-courses').innerHTML='课程 · '+names[course]+' <small>▾</small>';}
   const running=$('drive-start').disabled&&body.dataset.input==='ready';body.dataset.kbRunning=String(running);$('drive-start').hidden=running;
   const session=pause.textContent+'|'+reset.textContent;if(session!==lastSession){lastSession=session;pause.dataset.symbol=pause.textContent.includes('继续')?'▷':'Ⅱ';reset.dataset.symbol='↻';}
   const performing=mode==='performance'&&context==='free';performancePanel.hidden=!performing;touchPanel.hidden=!manual||context!=='free'||performing;keyPanel.hidden=manual||context!=='free'||performing;hoistTask.hidden=context!=='hoist';
-  sheet.querySelectorAll('[data-guide-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.guideLayout===$('pad-layout').value)));
   // Read, rather than change, current assessments. Never fabricate prior scores.
   const outcomes=[['mission','result-score','drive-result'],['reception','reception-score','reception-scorecard'],['course','challenge-score','challenge-result'],['show','challenge-score','challenge-result']];
   const signature=outcomes.map(([id,score,result])=>id===course&&!$(result).hidden?$(score).textContent:'').join('|');

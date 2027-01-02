@@ -20,11 +20,10 @@ test('double START cancels an active action even while RB is held, without leaki
  c.at(220);c.button(9,true);const command=c.read(true);assert.equal(command.cancelAction,true);assert(!command.stepping&&!command.toggleStand);
  c.at(600);assert(!c.read(false).toggleStand);c.button(9,false);assert(!c.read(false).cycleMode);c.button(5,false);assert(!c.read(false).cycleMode);
 });
-test('desktop SELECT+B bows once and never pauses; Android keeps unavailable SELECT/START channels empty',()=>{
+test('desktop SELECT+B bows once and never pauses; legacy controller is rejected',()=>{
  const c=controls();c.button(8,true);c.button(1,true);assert.equal(c.read().actionTrigger,'bow');assert(!c.read().stop);
  const p={...pad(),id:'Xbox Wireless Controller',buttons:Array.from({length:16},(_,i)=>({pressed:false,value:i===6||i===7?.5:0}))};
- const a=new DriveInput(()=>0,'exhibition-android');a.arm(p);a.read([p],true);p.buttons[8]={pressed:true,value:1};p.buttons[1]={pressed:true,value:1};
- const command=a.read([p],true,'stand',true).command;assert.equal(command.mode,'damp');assert.equal(command.cancelAction,undefined);assert.equal(command.actionTrigger,undefined);
+ assert.equal(new DriveInput().arm(p),false);
 });
 test('START long hold is not a double click and switching playback context drops a stale first tap',()=>{
  const c=controls();c.button(9,true);c.read(true);c.at(700);assert(!c.read(true).cancelAction&&!c.read(true).toggleStand);
@@ -44,13 +43,12 @@ test('idle desktop START toggles standing and walking, and double tap toggles st
  c.button(9,false);c.read();c.at(1300);c.button(9,true);c.read();c.at(1400);c.button(9,false);c.read();c.at(1500);c.button(9,true);s.update(1/60,{...N,...c.read()});assert.equal(s.mode,'stand');assert.equal(s.stepping,false);
 });
 
-test('computer instructions identify the physical START and SELECT while Android keeps screen standing',()=>{
+test('computer instructions identify the physical START and SELECT',()=>{
  const {controlGuide}=require('../demos/g1/src/drive-control-guide.ts');
  assert.match(controlGuide('standard','performance').copy,/SELECT.*鞠躬.*双击 START/);
  assert.match(controlGuide('standard','stand').copy,/START.*≡.*双击.*踏步/);
  assert.equal(controlGuide('standard','stand').cards.find(c=>c.id==='stand').keys,'START ≡');
- assert.equal(controlGuide('exhibition-android','stand').cards.find(c=>c.id==='stand').keys,'点击卡片');
- assert.doesNotMatch(controlGuide('exhibition-android','performance').copy,/START|SELECT/);
+ assert.equal(controlGuide('standard','stand').cards.find(c=>c.id==='debug').keys,'LT + RT');
 });
 test('stage is blocked to ordinary walking; locked standing and a settled pickup are required to carry',()=>{
  const s=new DriveState({experience:'free'});assert(s.stageTransport,'Stage transport must be owned by DriveState');

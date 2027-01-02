@@ -20,7 +20,7 @@ export class DriveInput {
   constructor(private readonly clock:()=>number=()=>performance.now(),private profile:DrivePadProfile='standard',private readonly actionAt:(button:number)=>DriveActionId=button=>PERFORMANCE_SHORTCUTS[button].action){}
   setProfile(profile:DrivePadProfile):void {this.suspend();this.profile=profile;}
   get active():boolean{return this.device!==null;}
-  static supported(pad:TestPad):boolean{return pad.connected&&pad.mapping==='standard'&&pad.axes.length>=4&&pad.buttons.length>=10;}
+  static supported(pad:TestPad):boolean{return normalizeDrivePad(pad,'standard')!==null;}
   arm(pad:TestPad):boolean {
     this.suspend();if(!normalizeDrivePad(pad,this.profile))return false;
     this.device={id:pad.id,index:pad.index};return true;
@@ -34,7 +34,7 @@ export class DriveInput {
     const raw=pads.find(p=>p?.connected&&p.id===this.device!.id&&p.index===this.device!.index);
     if(!raw)return stop('disconnected');
     const pad=normalizeDrivePad(raw,this.profile);if(!pad)return stop('unsupported');
-    if(!DriveInput.supported(pad)||!pad.axes.slice(0,4).every(v=>Number.isFinite(v)&&Math.abs(v)<=1.05))return stop('unsupported');
+    if(!pad.axes.slice(0,4).every(v=>Number.isFinite(v)&&Math.abs(v)<=1.05))return stop('unsupported');
     const held=pad.buttons.map(b=>b.pressed||b.value>.5);
     if(!this.neutral){
       this.buttons=held;
@@ -85,13 +85,6 @@ export class DriveInput {
     if(held[6]&&held[7]&&(press(6)||press(7)))this.used.add(7);
     if(longLT&&held[7]&&!this.used.has(99)){c.mode='debug';this.used.add(99);}
     if(!held[6]||!held[7])this.used.delete(99);
-    // Android has no readable triggers: a deliberate double-shoulder hold is
-    // the exhibition substitute. It consumes both releases and speed taps.
-    const androidDebug=this.profile==='exhibition-android'&&held[4]&&held[5];
-    if(androidDebug&&now-Math.max(this.downAt.get(4)??now,this.downAt.get(5)??now)>=800&&!this.used.has(98)){
-      c.mode='debug';this.used.add(98);
-    }
-    if(!held[4]||!held[5])this.used.delete(98);
     if(held[8]){if(press(0))c.actionTrigger='handshake';else if(press(3))c.actionTrigger='wave';else if(press(2))c.actionTrigger='turnwave';else if(press(1)&&this.profile==='standard')c.actionTrigger='bow';}
     if(mode==='debug'){
       c.actionStep=0;c.wave=c.invite=c.camera=false;c.actionTrigger=undefined;
@@ -133,7 +126,7 @@ export class DriveActivationInput {
     if(focused&&supported.length&&supported.every(p=>p.buttons.every(b=>!b.pressed&&b.value<=.5)))this.blocked=false;
     const next=new Set<string>();let activate=false;
     for(const pad of supported){
-      const key=`${pad.index}:${pad.id}`,allowed=this.profile==='standard'?[0,9]:[0];
+      const key=`${pad.index}:${pad.id}`,allowed=[0,9];
       const down=allowed.some(i=>pad.buttons[i]?.pressed||pad.buttons[i]?.value>.5);
       if(down)next.add(key);
       if(enabled&&focused&&!this.blocked&&down&&!this.held.has(key)&&pad.buttons.every((b,i)=>allowed.includes(i)||!b.pressed&&b.value<=.5))activate=true;

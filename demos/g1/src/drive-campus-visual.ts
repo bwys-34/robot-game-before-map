@@ -38,7 +38,7 @@ export class DriveCampusVisual {
       }else if(o.id==='舞台背景'){
         this.box(x,.9,z,o.width,1.8,o.depth,0x33594f,this.backdrop);
         this.box(x,1.84,z,o.width+.1,.08,.3,0xb79d68,this.backdrop);
-        const title=this.label('G1 · 广场舞台','HANGZHOU ROBOT SCHOOL',3.8,.95);title.position.set(x,1.16,z-.13);title.rotation.y=Math.PI;this.backdrop.add(title);
+        const title=this.label('G1 · 广场舞台','南昌艾溪嘻街',3.8,.95);title.position.set(x,1.16,z-.13);title.rotation.y=Math.PI;this.backdrop.add(title);
         for(const sx of [4.25,8.35])this.box(sx,.75,9.96,.10,1.5,.08,0xcab67d,this.backdrop);
       }else if(o.id==='观众座椅'){
         this.box(x,.33,z,o.width,.12,o.depth,0xa28761);this.box(x,.6,z-.22,o.width,.48,.1,0xa28761);
@@ -57,7 +57,7 @@ export class DriveCampusVisual {
     for(let z=4.3;z<17.8;z+=.72)this.flatRect(2.12,z,.035,.28,0xf2eedc,.014);
     this.floorLabel('01  驾驶考场','CONTROL / PRECISION',-4.8,3.15,2.85,.55);
     this.floorLabel('02  广场舞台','PREPARE / PERFORM',6.3,4.3,2.9,.55);
-    const stageTitle=this.label('杭州机器人学校','面向观众 · 后退就位',3.15,.45);stageTitle.rotation.x=-Math.PI/2;stageTitle.position.set(6.3,STAGE_CONFIG.height+.012,9.6);this.group.add(stageTitle);
+    const stageTitle=this.label('南昌艾溪嘻街','面向观众 · 后退就位',3.15,.45);stageTitle.rotation.x=-Math.PI/2;stageTitle.position.set(6.3,STAGE_CONFIG.height+.012,9.6);this.group.add(stageTitle);
     const preparation=this.label('准备点','面向观众 ↓',.9,.38);preparation.rotation.x=-Math.PI/2;preparation.position.set(6.3,STAGE_CONFIG.height+.012,8.25);this.group.add(preparation);
     const performance=this.label('表演位','后退到这里',1,.38);performance.rotation.x=-Math.PI/2;performance.position.set(6.3,STAGE_CONFIG.height+.014,9);this.group.add(performance);
     this.floorLabel('人工搬运位','锁定站立 · A 确认上台',6.3,4.85,1.8,.35);

@@ -20,7 +20,7 @@ export class DriveStagePanel {
     if(!visible)return;
     const ready=s.running&&!s.paused&&s.body==='upright'&&!s.needsNeutral&&!s.gesture&&!t.carrying&&!s.canceling;
     const standing=s.mode==='stand',settled=t.hold>=C.settleSeconds,atExit=t.onstage&&t.atTransferPoint(s),walkToExit=t.onstage&&!atExit;
-    const desktop=status.source==='pad'&&status.layout!=='exhibition-android';
+    const desktop=status.source==='pad';
     f.property(n('stage-panel-title'),'textContent',t.carrying?'工作人员正在搬运':atExit?'台阶旁 · 下台停靠':t.onstage?'站上舞台，准备开演':'台前停靠 · 人工搬运');
     f.property(n('stage-panel-copy'),'textContent',t.carrying?'保持锁定站姿，等待工作人员放稳。':t.onstage?'要下台，切行走进入台阶旁的青色光圈 → 锁定站立 → A 确认搬下。':`停入金圈 → ${desktop?'START（≡）或点按钮':'点按钮'}锁定站立 → 松杆停稳 → A 确认上台。`);
     f.property(n('stage-panel-status'),'textContent',t.carrying?`搬运 ${Math.round(t.progress*100)}% · 暂停可冻结过程`:walkToExit?'下台点在台阶旁 · 先行走进入青色光圈':!standing?t.onstage?'已进入下台光圈 · 请锁定站立':'先锁定站立，台阶不能直接跨过':settled?'已停稳 · 可以确认搬运':`在${t.onstage?'下台光圈':'台前金圈'}停稳 ${t.hold.toFixed(1)} / ${C.settleSeconds} 秒`);

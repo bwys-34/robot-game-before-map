@@ -22,7 +22,7 @@ export const DRIVE_MODES=[
 ] as const;
 export interface DriveObstacle {id:string;x:number;z:number;width:number;depth:number;}
 export const DRIVE_SPACES={
-  name:'杭州机器人学校',
+  name:'南昌艾溪嘻街',
   gallery:{minX:-3.8,maxX:3.2,minZ:-3.55,maxZ:2.8},
   lab:{minX:3.2,maxX:9.2,minZ:-3.55,maxZ:2.8},
   door:{x:3.2,minZ:.35,maxZ:2.35,height:2.5},

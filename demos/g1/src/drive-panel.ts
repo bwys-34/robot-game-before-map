@@ -43,7 +43,7 @@ export class DrivePanel {
   private readonly bindingsPanel:DriveBindingsPanel;
   constructor(private readonly bindings:DriveBindings){
     const svg=document.getElementById('minimap')!,g=DRIVE_SPACES.gallery,l=DRIVE_SPACES.lab;
-    svg.setAttribute('aria-label','杭州机器人学校：展厅、实验室、驾驶考场与广场舞台');
+    svg.setAttribute('aria-label','南昌艾溪嘻街：展厅、实验室、驾驶考场与广场舞台');
     svg.innerHTML=`<rect class="map-floor" x="6" y="6" width="168" height="138" rx="12"/>
       <rect x="${mapX(l.minX)}" y="${mapZ(l.minZ)}" width="${(l.maxX-l.minX)*mapScale}" height="${(l.maxZ-l.minZ)*mapScale}" fill="#35464a" opacity=".22" rx="2"/>
       ${DRIVE_PARTITIONS.map(o=>`<rect x="${mapX(o.x)}" y="${mapZ(o.z)}" width="2" height="${o.depth*mapScale}" fill="#61736b"/>`).join('')}
@@ -141,13 +141,12 @@ export class DrivePanel {
   render(state:DriveState,status:DriveStatus):void{
     this.current=state;
     const feedback=this.feedback,element=<T extends HTMLElement=HTMLElement>(id:string)=>this.node<T>(id);
-    const observed=status.source==='pad'&&status.layout==='exhibition-android';
-    const guide=controlGuide(observed?'exhibition-android':'standard',state.mode),debug=state.mode==='debug';
-    if(state.stageTransport.onstage&&state.mode==='stand')guide.copy=`${observed?'LB + A':'START（右侧 ≡）'}恢复行走；进入台阶旁青色光圈，锁定站立并停稳后按 A 搬下台。`;
+    const guide=controlGuide('standard',state.mode),debug=state.mode==='debug';
+    if(state.stageTransport.onstage&&state.mode==='stand')guide.copy=`${'START（右侧 ≡）'}恢复行走；进入台阶旁青色光圈，锁定站立并停稳后按 A 搬下台。`;
     this.stagePanel.render(state,status);
     feedback.property(document.querySelector<HTMLElement>('.drive-operation')!,'hidden',state.experience==='free'&&state.stageContext&&!debug);
-    if(this.guideProfile!==(observed?'android':status.source)){
-      this.guideProfile=observed?'android':status.source;
+    if(this.guideProfile!==(status.source)){
+      this.guideProfile=status.source;
       for(const card of guide.cards){
         const button=document.querySelector<HTMLButtonElement>(`[data-mode-shortcut="${card.id}"]`)!;
         feedback.property(button.querySelector('kbd')!,'textContent',status.source==='manual'?'点击':card.keys);
@@ -156,7 +155,7 @@ export class DrivePanel {
     }
     feedback.property(element('control-profile-title'),'textContent',status.source==='manual'?'触屏 / 键盘 · 点卡片操作':guide.heading);
     feedback.property(element('control-profile-hint'),'textContent',status.source==='manual'?'卡片与手柄使用同一套状态切换':guide.hint);
-    feedback.property(element('mode-modifier-label'),'textContent',observed?'LB':'LT / RT');
+    feedback.property(element('mode-modifier-label'),'textContent','LT / RT');
     feedback.property(document.querySelector<HTMLElement>('.control-columns')!,'hidden',debug||state.hoistContext||['reception','course','show'].includes(state.experience));
     feedback.property(element('lab-panel'),'hidden',!debug);
     if(debug){
@@ -191,8 +190,8 @@ export class DrivePanel {
       const mode=button.dataset.driveSpeed as DriveSpeed;
       feedback.attribute(button,'aria-pressed',String(mode===state.speedMode));
       feedback.property(button,'disabled',!state.running||state.paused||state.body!=='upright'||passiveMode(state.mode));
-      feedback.property(button.querySelector('small')!,'textContent',status.source==='manual'||observed&&mode==='slow'?'点击切换':{slow:'LT 连按 2 次',fast:'LB 连按 2 次'}[mode]);
-      feedback.property(button,'title',status.source==='manual'||observed&&mode==='slow'?'点击切换速度档':mode==='slow'?'LT 左后扳机快速按下并松开两次':'LB 左肩键快速按下并松开两次');
+      feedback.property(button.querySelector('small')!,'textContent',status.source==='manual'?'点击切换':{slow:'LT 连按 2 次',fast:'LB 连按 2 次'}[mode]);
+      feedback.property(button,'title',status.source==='manual'?'点击切换速度档':mode==='slow'?'LT 左后扳机快速按下并松开两次':'LB 左肩键快速按下并松开两次');
     }
     feedback.property(element('speed-help'),'textContent',!state.running?'默认低速 · 开始体验后可切换高低速。':
       state.paused?'已暂停 · 继续后可调速。':state.body!=='upright'||passiveMode(state.mode)?'先起身恢复站立，再切行走体验速度。':state.mode!=='locomotion'?'速度档已记住 · 切回行走模式后生效。':
@@ -206,8 +205,8 @@ export class DrivePanel {
     const modeInfo=DRIVE_MODES.find(m=>m.id===state.mode)!;
     feedback.property(element('mode-title'),'textContent',`${modeInfo.title} · ${modeInfo.hint}`);
     feedback.property(element('mode-copy'),'textContent',state.hoistContext?(state.hoist.supported?state.mode==='damp'?'吊带承重，关节带阻力放松；不主动维持站立。可切零力矩作比较，按 A 恢复站立。':state.mode==='zero'?'吊带承重，关节快速放松；脚掌不主动保持水平。按 A 恢复站立，稳定后再解挂。':state.mode==='debug'?'门架持续支撑；在调试工作台做关节实验或更换舞蹈键位。保存后恢复站立、解挂再表演。':'吊带已连接，不能行走或表演。按 A 落脚解挂，再恢复行走。':'只有确认挂接才有支撑。先驶入 H 圈并停稳，再按 A；未挂接切阻尼 / 零力矩仍会倒地。'):guide.copy);
-    feedback.property(element('pause-key'),'textContent',observed?'触屏':status.source==='pad'?'START ≡':'P');feedback.property(element('pause-key-copy'),'textContent',observed?'切换上方模式':status.source==='pad'?'单击站立 / 行走 · 双击停止表演':'暂停 / 继续');
-    feedback.attribute(element('pause-key'),'aria-label',observed?'菜单键未读到，请点击模式按钮':status.source==='pad'?'菜单键，三横线图标':'P 键');
+    feedback.property(element('pause-key'),'textContent',status.source==='pad'?'START ≡':'P');feedback.property(element('pause-key-copy'),'textContent',status.source==='pad'?'单击站立 / 行走 · 双击停止表演':'暂停 / 继续');
+    feedback.attribute(element('pause-key'),'aria-label',status.source==='pad'?'菜单键，三横线图标':'P 键');
     feedback.property(element('performance-shortcuts'),'hidden',false);
     feedback.property(element('normal-gestures'),'hidden',false);
     feedback.property(element('action-menu-play'),'hidden',state.mode!=='performance');
@@ -222,8 +221,7 @@ export class DrivePanel {
       feedback.attribute(button,'aria-pressed',String(shortcut.command.recover?state.body==='recovering':state.mode===shortcut.command.mode));
     }
     feedback.property(element('mode-shortcuts'),'textContent',status.source==='manual'?'卡片均可直接点击 · P 暂停 / 继续，R 起身。':
-      observed?'A 继续、B 暂停；低速点屏幕。LB / RB 为展厅替代映射。':'START（右 ≡）启动 / 站立，双击结束表演；SELECT（左叠框）+ A 握手 / Y 挥手 / X 转身挥手 / B 鞠躬。');
-    feedback.property(element('pad-layout'),'title',observed?'按展厅照片中的通道转换；未测试的按键不绑定':'标准浏览器布局，电脑保持原控制');
+      'START（右 ≡）启动 / 站立，双击结束表演；SELECT（左叠框）+ A 握手 / Y 挥手 / X 转身挥手 / B 鞠躬。');
     const action=actionInfo(state.selectedAction),select=element<HTMLSelectElement>('action-select');
     if(select.value!==state.selectedAction)select.value=state.selectedAction;
     feedback.property(element('selected-action-title'),'textContent',action.title);feedback.property(element('action-description'),'textContent',action.description);
@@ -232,13 +230,13 @@ export class DrivePanel {
     feedback.attribute(element('connection-label').parentElement!,'data-ready',String(input==='ready'));
     feedback.property(element('input-status'),'textContent',debug&&state.debugTab==='bindings'?'点下方动作菜单更换 → 预览 → 保存；恢复站立并解挂后，用 RB + 彩色键表演。':debug&&status.source==='manual'&&state.running&&!state.paused?'关节实验 · W / S 调节，1 确认、2 示范；也可按住屏幕 − / +。':state.hoistContext&&state.running&&!state.paused&&!debug?status.source==='manual'?'WASD 移动 · Q / E 转身 · H 挂接 / 恢复 / 解挂 · P 暂停':'左杆移动 · 右杆转身 · A 挂接 / 恢复 / 解挂 · B 暂停':status.copy);
     const start=element<HTMLButtonElement>('drive-start');feedback.property(start,'disabled',!status.loaded||status.waiting||(!state.paused&&state.running&&input==='ready'));
-    const startKey=status.source==='pad'?(observed?'A':'START / A'):'↗';
+    const startKey=status.source==='pad'?('START / A'):'↗';
     const session=state.experience==='mission'?'任务':'体验';
     feedback.html(start,status.waiting?'等待连接… <span>◌</span>':state.paused?`继续${session} <span>${startKey}</span>`:state.running?'驾驶中 <span>↗</span>':`开始${session} <span>${startKey}</span>`);
     const pause=element<HTMLButtonElement>('drive-pause');feedback.property(pause,'disabled',!status.loaded||(!state.running&&!status.waiting));feedback.property(pause,'textContent',status.waiting?'取消':state.paused?'继续':'暂停');
     for(const id of ['action-wave','action-menu-play','action-invite'])feedback.property(element<HTMLButtonElement>(id),'disabled',!state.running||state.paused||Boolean(state.gesture)||passiveMode(state.mode)||state.body!=='upright'||state.needsNeutral);
     feedback.property(element<HTMLButtonElement>('emergency-stop'),'disabled',!state.running&&!status.waiting);
-    const tutorial=state.tutorial,lesson=tutorialGuide(tutorial,observed?'exhibition-android':'standard',status.source==='manual',state.body,state.mode);
+    const tutorial=state.tutorial,lesson=tutorialGuide(tutorial,'standard',status.source==='manual',state.body,state.mode);
     feedback.property(element('mission-step'),'textContent',`${String(Math.min(TUTORIAL_TASK_COUNT,tutorial.index+1)).padStart(2,'0')} / ${String(TUTORIAL_TASK_COUNT).padStart(2,'0')}`);
     feedback.property(element('mission-title'),'textContent',lesson.title);
     const needsRecovery=state.body!=='upright'&&!['damp','recover'].includes(state.stage);
@@ -246,7 +244,7 @@ export class DrivePanel {
     const instruction=needsRecovery?'当前已失去支撑，先起身恢复。已完成的步骤会保留。':needsWalking?state.mode==='debug'?'先退出关节实验，再起身恢复支撑，继续前往目标。':'当前模式不能驾驶。先恢复行走，再继续前往目标。':lesson.instruction;
     feedback.property(element('mission-description'),'textContent',tutorial.turnReturning&&!needsRecovery&&!needsWalking?'已离开 A 圈。返回 A 点停稳，然后重新原地转向。':instruction);
     const progress=Math.round(tutorial.progress*100);
-    const recoveryLesson=tutorialGuide({step:'recover'},observed?'exhibition-android':'standard',status.source==='manual',state.body,state.mode);
+    const recoveryLesson=tutorialGuide({step:'recover'},'standard',status.source==='manual',state.body,state.mode);
     feedback.property(element('tutorial-key'),'textContent',needsRecovery?recoveryLesson.keys:lesson.keys);
     feedback.property(element('tutorial-knowledge'),'textContent',lesson.knowledge);
     feedback.attribute(element('tutorial-progress'),'style',`transform:scaleX(${progress/100})`);

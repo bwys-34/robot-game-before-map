@@ -10,7 +10,7 @@ import {DriveAudio,type DriveAudioStatus,type DriveAudioSettings} from './drive-
 import {DriveFallHaptics,hapticCapability} from './drive-haptics';
 import {COURSE_LEVELS,type CourseLevel} from './drive-course';
 
-let layout:DrivePadProfile='standard';try{if(localStorage.getItem('g1-drive-layout-v1')==='exhibition-android')layout='exhibition-android';}catch{}
+const layout:DrivePadProfile='standard';
 let bindingStorage:Storage|undefined;try{bindingStorage=localStorage;}catch{}
 const bindings=new DriveBindings(bindingStorage);
 const state=new DriveState({experience:new URLSearchParams(location.search).get('experience')==='reception'?'reception':'free'}),input=new DriveInput(undefined,layout,b=>bindings.actionAt(b)),activation=new DriveActivationInput(layout),panel=new DrivePanel(bindings);
@@ -42,7 +42,7 @@ function updateAudioButton(status:DriveAudioStatus){
 }
 element('sound-toggle').addEventListener('click',()=>{void audio.toggle();});
 let scene:DriveScene|undefined,source:DriveSource='pad',loaded=false,waiting=false;
-const activationKey=()=>layout==='standard'?'START（右侧 ≡）或 A':'A';
+const activationKey=()=>'START（右侧 ≡）或 A';
 let inputStatus='paused',copy=`按 ${activationKey()} 开始体验 · 松开按键与摇杆后接管；也可点击开始。`;
 let signature:string|undefined,selected='',last=0,uiElapsed=0,fullscreenEntered=false;
 const pads=()=>{try{return [...navigator.getGamepads()].filter((p):p is Gamepad=>Boolean(p?.connected));}catch{return [];}};
@@ -112,12 +112,6 @@ element('course-level').addEventListener('change',event=>{
 element('source-pad').addEventListener('click',()=>chooseSource('pad'));
 element('source-manual').addEventListener('click',()=>chooseSource('manual'));
 element('device-select').addEventListener('change',event=>{selected=(event.target as HTMLSelectElement).value;suspend('已选择设备 · 点击开始接待');});
-element<HTMLSelectElement>('pad-layout').value=layout;
-element('pad-layout').addEventListener('change',event=>{
-  suspend('布局已切换 · 松开双摇杆和按键，按 A 或点击继续接待');
-  layout=(event.target as HTMLSelectElement).value==='exhibition-android'?'exhibition-android':'standard';input.setProfile(layout);activation.setProfile(layout);
-  try{localStorage.setItem('g1-drive-layout-v1',layout);}catch{}render();
-});
 element('camera-toggle').addEventListener('click',()=>{scene?.toggleCamera();updateCameraLabel();});
 element('retry').addEventListener('click',()=>location.reload());
 function updateCameraLabel(){const button=element('camera-toggle'),value=String(Boolean(scene?.overview)),debug=String(state.mode==='debug');if(button.dataset.overview===value&&button.dataset.lab===debug)return;button.dataset.overview=value;button.dataset.lab=debug;button.innerHTML=(scene?.overview?'返回跟随':'切换全景')+(state.mode==='debug'?'':' <kbd>Y</kbd>');}
@@ -145,7 +139,7 @@ function refreshDevices(available:Gamepad[]){
   select.replaceChildren(...available.map(p=>new Option(`${p.index+1} · ${p.id}`,String(p.index))));
   if(!available.length)select.add(new Option('未读到手柄 · 按 A 唤醒',''));
   if((compatible.length?compatible:available).some(p=>String(p.index)===selected))select.value=selected;
-  else {const preferred=compatible.find(p=>/045e.*02e0|Xbox|STANDARD GAMEPAD/i.test(p.id))??compatible[0]??available[0];selected=preferred?String(preferred.index):'';select.value=selected;}
+  else {const preferred=compatible.find(p=>/045e.*028e/i.test(p.id))??compatible[0]??available[0];selected=preferred?String(preferred.index):'';select.value=selected;}
 }
 function tick(now:number){
   requestAnimationFrame(tick);
@@ -172,7 +166,7 @@ function tick(now:number){
   if(waiting&&source==='pad'){
     const pad=chosen;
     if(pad){
-      if(!input.arm(pad)){waiting=false;inputStatus='unsupported';copy=layout==='exhibition-android'?'设备与展厅实测映射不符 · 需 Xbox Wireless Controller、4 轴 / 16 按钮；可切回标准布局或按键检测。':'当前设备没有标准映射 · 请切换已测布局，或使用键盘 / 触屏。';}
+      if(!input.arm(pad)){waiting=false;inputStatus='unsupported';copy='需要标准映射手柄（4 轴 / 17 键），也可使用键盘或触屏。';}
       else {waiting=false;inputStatus='neutral';copy='已找到手柄 · 松开双摇杆与按键，准备接管。';}
     }
   }
@@ -187,14 +181,14 @@ function tick(now:number){
       frame.command.actionStep=command.actionStep??frame.command.actionStep;
       frame.command.actionSelect=command.actionSelect??frame.command.actionSelect;
       command=frame.command;
-      inputStatus=state.paused?'paused':'ready';copy=state.paused?'网页已暂停 · 松开 B，按 A 继续，再松开按键与摇杆':state.mode==='debug'?'关节实验 · 左杆调角度，十字键选关节；A 确认，X 示范，Y 复位。':layout==='standard'?(state.gesture?'双击 START（≡）结束表演 · 收势后恢复站立':'START（≡）站立 / 行走，双击踏步 · SELECT（方框）+ 彩色键接待；LT 组合满 2 秒。'):'展厅安卓 · 左杆移动，右杆转身；LB 切状态，RB + 彩色键跳舞。';
+      inputStatus=state.paused?'paused':'ready';copy=state.paused?'网页已暂停 · 松开 B，按 A 继续，再松开按键与摇杆':state.mode==='debug'?'关节实验 · 左杆调角度，十字键选关节；A 确认，X 示范，Y 复位。':(state.gesture?'双击 START（≡）结束表演 · 收势后恢复站立':'START（≡）站立 / 行走，双击踏步 · SELECT（方框）+ 彩色键接待；LT 组合满 2 秒。');
       if(frame.triggers){
         const {left,right,holdProgress}=frame.triggers;
         const hold=left>.5?(holdProgress<1?` · LT 确认 ${(holdProgress*2).toFixed(1)} / 2 秒`:' · LT 组合已就绪'):'';
         copy=`LT ${Math.round(left*100)}% · RT ${Math.round(right*100)}%${hold} · ${copy}`;
       }
     }else if(frame.status==='neutral'){inputStatus='neutral';copy='请松开双摇杆、肩键、扳机和全部按键，回中后自动接管。';command={...EMPTY_DRIVE_COMMAND};}
-    else suspend(frame.status==='disconnected'?'手柄已断开 · 重新连接后松开按键，再按 A 继续':frame.status==='unsupported'?'输入与所选映射不符 · 请先检查按键布局或进入按键检测':'输入已暂停 · 按 A 或点击继续接待',frame.status);
+    else suspend(frame.status==='disconnected'?'手柄已断开 · 重新连接后松开按键，再按 A 继续':frame.status==='unsupported'?'需要标准映射手柄（4 轴 / 17 键） · 请进入按键检测':'输入已暂停 · 按 A 或点击继续接待',frame.status);
   }
   if(command.stop&&waiting){suspend('已取消等待');command={...EMPTY_DRIVE_COMMAND};}
   if(command.camera){scene?.toggleCamera();updateCameraLabel();}

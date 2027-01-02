@@ -19,7 +19,7 @@ export class DriveHoistPanel {
     const f=this.feedback,n=this.node.bind(this),h=state.hoist,active=state.hoistContext,debug=state.mode==='debug';
     f.property(n('hoist-panel'),'hidden',!active||debug);f.attribute(document.body,'data-hoist',active?h.phase:'');
     if(!active)return;
-    const manual=status.source==='manual',android=status.layout==='exhibition-android',enabled=state.running&&!state.paused;
+    const manual=status.source==='manual',enabled=state.running&&!state.paused;
     const stage=h.completed?4:h.phase==='releasing'?3:h.supported?h.observed.size===2?3:2:h.locked||h.ready?1:0;
     const titles=['驶入吊挂位','停稳，连接吊带','比较两种放松模式','站稳、落脚、解挂','完成！带着新发现出发'];
     f.property(n('hoist-title'),'textContent',titles[stage]);
@@ -36,15 +36,15 @@ export class DriveHoistPanel {
     f.property(n('hoist-primary'),'textContent',label);
     f.property(n<HTMLButtonElement>('hoist-primary'),'disabled',!enabled||state.body!=='upright'&&state.body!=='fallen'||h.phase==='attaching'||h.phase==='releasing'||(!h.locked&&state.body!=='fallen'&&!h.ready)||h.supported&&state.mode==='stand'&&h.standing<HOIST_CONFIG.standingSeconds);
     f.property(n<HTMLButtonElement>('hoist-walk'),'disabled',!enabled||h.locked||state.body!=='upright');
-    f.property(n('hoist-keys'),'textContent',manual?'WASD / 屏幕方向键移动 · Q / E 转身 · H 挂接 / 恢复 / 解挂':`${android?'展厅 LB':'电脑 LT（按满 2 秒）'} + B 阻尼 · + Y 零力矩 · A 挂接 / 恢复 / 解挂`);
+    f.property(n('hoist-keys'),'textContent',manual?'WASD / 屏幕方向键移动 · Q / E 转身 · H 挂接 / 恢复 / 解挂':`${'LT（按满 2 秒）'} + B 阻尼 · + Y 零力矩 · A 挂接 / 恢复 / 解挂`);
     for(const mode of ['damp','zero','stand'] as const){
       f.property(n<HTMLButtonElement>(`hoist-${mode}`),'disabled',!enabled||h.phase!=='supported');
-      f.property(n(`hoist-${mode}-key`),'textContent',manual?'点击切换':mode==='stand'?'A 恢复':`${android?'LB':'LT'} + ${mode==='damp'?'B':'Y'}`);
+      f.property(n(`hoist-${mode}-key`),'textContent',manual?'点击切换':mode==='stand'?'A 恢复':`${'LT'} + ${mode==='damp'?'B':'Y'}`);
       f.attribute(n(`hoist-${mode}`),'data-observed',String(mode!=='stand'&&h.observed.has(mode)));
       f.attribute(n(`hoist-${mode}`),'aria-pressed',String(state.mode===mode));
     }
     f.property(n<HTMLButtonElement>('hoist-debug'),'disabled',!enabled||!h.supported||!['damp','zero'].includes(state.mode));
-    f.property(n('hoist-debug'),'textContent',manual?'进入调试 / 配舞蹈 ↗':`${android?'LB + RB':'LT + RT'} 调试 / 配舞蹈`);
+    f.property(n('hoist-debug'),'textContent',manual?'进入调试 / 配舞蹈 ↗':`${'LT + RT'} 调试 / 配舞蹈`);
     const progress=h.phase==='attaching'||h.phase==='releasing'?h.progress:h.ready||h.supported?1:h.hold/HOIST_CONFIG.settleSeconds;
     f.attribute(n('hoist-progress'),'style',`transform:scaleX(${progress})`);
     f.attribute(n('hoist-progress').parentElement!,'aria-valuenow',String(Math.round(progress*100)));

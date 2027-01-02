@@ -34,12 +34,12 @@ test('LT + RT debug chord has priority over pending LT face commands',()=>{
  const c=s.read('damp').command;assert.equal(c.mode,'debug');assert(!c.recover&&!c.stop);
  assert.equal(s.read('debug').command.mode,undefined);s.up(7);assert.equal(s.read('debug').command.mode,undefined,'A face key held during debug entry is consumed');
 });
-test('trigger feedback exposes observed desktop values and hold progress without affecting Android',()=>{
+test('trigger feedback exposes observed desktop values and hold progress and rejects legacy triggers',()=>{
  const s=setup();s.pad.buttons[6].value=.8;s.pad.buttons[7].value=.25;
  let frame=s.read();assert.deepEqual(frame.triggers,{left:.8,right:.25,holdProgress:0});
  s.at(1000);assert.equal(s.read().triggers.holdProgress,.5);s.at(2100);assert.equal(s.read().triggers.holdProgress,1);
  s.up(6);assert.equal(s.read().triggers.holdProgress,0);
  s.input.suspend();s.input.arm(s.pad);s.up(7);s.read();s.down(6,1);s.read();s.at(4200);assert.equal(s.read().command.mode,'damp','A new input session must clear chord latches');
  const android={...s.pad,id:'Xbox Wireless Controller',buttons:Array.from({length:16},(_,i)=>({pressed:false,value:i===6||i===7?.5:0}))};
- const input=new DriveInput(()=>0,'exhibition-android');input.arm(android);assert.equal(input.read([android],true).triggers,undefined);
+ const input=new DriveInput();assert(!input.arm(android));assert.equal(input.read([android],true).triggers,undefined);
 });

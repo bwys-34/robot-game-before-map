@@ -83,14 +83,14 @@ export class DriveTutorial {
 }
 
 export function tutorialGuide(t:Pick<DriveTutorial,'step'>,profile:DrivePadProfile,manual:boolean,body:string,mode:DriveMode){
-  const android=profile==='exhibition-android',prefix=android?'LB':'LT';
+  const prefix='LT';
   const key=(pad:string,touch:string)=>manual?touch:pad;
-  const hold=!manual&&!android?'LT 组合需按住满 2 秒。':'';
+  const hold=!manual?'LT 组合需按住满 2 秒。':'';
   const entries={
     walk:{title:'第一站 · 到 A 点报到',instruction:'驶入金色 A 圈，松开摇杆停稳。路过不算，需要停留约 1 秒。',keys:key('L 左摇杆 · 移动 / 松开停车','WASD / 触屏方向键 · 松开停车'),knowledge:'先看目的地，再轻推摇杆；机器人减速需要距离，提前松杆更容易停准。',focus:'walk',button:'按住下方方向键',command:null},
     turn:{title:'看准方向 · 对准 B 点',instruction:'留在 A 圈内，只转动身体。让地面箭头对准 B 圈，再松杆停稳。',keys:key('R 右摇杆 ← / →','Q / E · 或屏幕左转 / 右转'),knowledge:'离开 A 圈后，须返回停稳再重新转向。',focus:'turn',button:'按住下方转向键',command:null},
     park:{title:'第二站 · 在 B 点精准停车',instruction:'沿箭头驶向 B 圈，进入圈内后松杆停稳约 1 秒。注意避开展台。',keys:key('L 移动 + R 修正方向','WASD 移动 · Q / E 转向'),knowledge:'移动与转向配合才能到达指定位置；小幅修正和提前减速，比一直推满更准确。',focus:'park',button:'按住下方方向键',command:null},
-    stand:{title:'站稳，准备切换模式',instruction:'切到“锁定站立”，观察摇杆不再带动行走。',keys:key(android?'点上方「锁定站立」':'LT + ↑','点击「锁定站立」'),knowledge:'站立模式仍主动控制关节，以维持姿态。'+hold,focus:'stand',button:'切换锁定站立',command:{mode:'stand'}},
+    stand:{title:'站稳，准备切换模式',instruction:'切到“锁定站立”，观察摇杆不再带动行走。',keys:key('LT + ↑','点击「锁定站立」'),knowledge:'站立模式仍主动控制关节，以维持姿态。'+hold,focus:'stand',button:'切换锁定站立',command:{mode:'stand'}},
     damp:{title:'关节有阻力，还能站住吗？',instruction:'切换“阻尼”，观察机器人失去主动支撑后缓慢倒下。',keys:key(`${prefix} + B`,'点击「阻尼模式」'),knowledge:'阻尼提供运动阻力，不负责主动站稳；零力矩更放松。倒地为网页示意。'+hold,focus:'damp',button:'体验阻尼',command:{mode:'damp'}},
     recover:{title:'现在，由你扶它起来',instruction:body==='falling'?'等模型落地，再按起身组合键。':body==='recovering'?'正在收拢四肢、恢复支撑，请稍候…':'按起身组合键，观察机器人恢复站立。',keys:key(`${prefix} + X`,'点击「起身复位」'),knowledge:'倒地后不能直接行走，先恢复支撑，再松开摇杆重新接管。'+hold,focus:'recover',button:body==='recovering'?'正在起身…':'起身复位',command:{recover:true}},
     perform:{title:'用一段表演，完成初体验',instruction:mode!=='performance'?'先切到“动作表演”，再用 RB + 彩色键选择一段舞蹈。':'试试 RB + A / B / X / Y，等整段动作演完。',keys:key('RB + A / B / X / Y','点下方任一舞蹈卡片'),knowledge:'走路、站立与表演使用不同控制方式；全身动作依靠多个关节协同。',focus:'perform',button:mode!=='performance'?'进入动作表演':'试试左右律动',command:mode!=='performance'?{mode:'performance'}:{actionTrigger:'dance'}},

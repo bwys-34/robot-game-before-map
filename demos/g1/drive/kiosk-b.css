@@ -100,7 +100,7 @@ body.kb-drive .kb-sheet-card .kb-course[aria-pressed=true]{border:4px solid var(
 body.kb-drive .kb-course-copy{flex:1;min-width:0}
 body.kb-drive .kb-course-copy>b{display:block;font-size:32px;line-height:1.4;color:var(--ink)}
 body.kb-drive .kb-course-copy>small{display:block;font-size:22px;line-height:1.45;color:var(--muted);margin-top:6px}
-body.kb-drive .kb-course-thumb{flex:0 0 160px;height:116px;border-radius:20px;background:url(../assets/layout-b-drive.png) center/280% auto}
+body.kb-drive .kb-course-thumb{flex:0 0 160px;height:116px;border-radius:20px;background:url(../assets/layout-b-drive.png?v=20270102-nc1) center/280% auto}
 body.kb-drive .kb-course[data-experience=reception] .kb-course-thumb{background-position:20% 50%}
 body.kb-drive .kb-course[data-experience=course] .kb-course-thumb{background-position:80% 70%}
 body.kb-drive .kb-course[data-experience=show] .kb-course-thumb{background-position:50% 20%}

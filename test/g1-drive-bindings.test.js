@@ -18,16 +18,14 @@ test('dance settings validate all slots, persist, recover from invalid/blocked s
  b.restore();assert.equal(new DriveBindings(storage).actionAt(0),'dance');
  const blocked=new DriveBindings({getItem(){throw Error('blocked');},setItem(){throw Error('full');}});assert.equal(blocked.save(['wave','clap','armdance','cheerdance']),false);assert.equal(blocked.actionAt(0),'wave','Session settings remain usable when saving is unavailable');
 });
-test('configured logical shortcuts work on both profiles without leaking pause or calibration',()=>{
- for(const profile of ['standard','exhibition-android']){
-  const p={id:profile==='standard'?'standard':'Xbox Wireless Controller',index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:profile==='standard'?17:16},()=>({pressed:false,value:0}))};
-  if(profile!=='standard')p.buttons[6].value=p.buttons[7].value=.5;
+test('configured logical shortcuts work on standard mapping without leaking pause or calibration',()=>{
+ const profile='standard';
+  const p={id:'standard',index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
   const input=new DriveInput(()=>0,profile,()=> 'wave');input.arm(p);input.read([p],true);
-  p.buttons[profile==='standard'?5:9].pressed=true;p.buttons[1].pressed=true;
+  p.buttons[5].pressed=true;p.buttons[1].pressed=true;
   const c=input.read([p],true,'performance').command;assert.equal(c.actionTrigger,'wave');assert.equal(c.stop,false);
   p.buttons.forEach(b=>b.pressed=false);input.read([p],true,'debug');p.buttons[0].pressed=true;
   const d=input.read([p],true,'debug').command;assert(d.labConfirm);assert.equal(d.actionTrigger,undefined);
- }
 });
 test('supported preview is separate from live actions, freezes on pause and clears on mode/reset',()=>{
  const s=attached();s.setMode('damp');s.setMode('debug');run(s,.2);s.previewDance('robotdance');assert.equal(s.debugPreview,'robotdance');assert.equal(s.gesture,null);
